@@ -1,0 +1,30 @@
+<header class="sticky top-0 z-40 w-full border-b border-indigo-900/40 bg-black/60 backdrop-blur">
+  <div class="flex items-center justify-between px-4 py-3">
+    <div class="flex items-center gap-2">
+      <button 
+        (click)="onToggleSidebar()"
+        class="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-white hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-white md:hidden"
+        aria-label="Toggle sidebar"
+      >
+        @if (sidebarOpen()) {
+          <app-x-icon class="h-6 w-6" />
+        } @else {
+          <app-menu-icon class="h-6 w-6" />
+        }
+      </button>
+      <div class="flex items-center gap-2">
+        <app-bot-icon class="h-6 w-6 text-indigo-400" />
+        <span class="text-lg font-semibold tracking-tight">PiBot Admin</span>
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <button 
+        (click)="onNavigateTo('overview')"
+        class="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl text-sm font-medium transition-all h-8 px-3 bg-indigo-600 text-primary-foreground shadow-xs hover:bg-indigo-500"
+      >
+        <app-layout-dashboard-icon class="h-4 w-4" />
+        Overview
+      </button>
+    </div>
+  </div>
+</header>

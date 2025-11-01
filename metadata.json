@@ -1,0 +1,5 @@
+{
+  "name": "PiBot Admin",
+  "description": "An admin dashboard to manage and monitor the Pi Auto Claimer Bot, including settings, wallets, sponsors, and activity logs.",
+  "requestFramePermissions": []
+}

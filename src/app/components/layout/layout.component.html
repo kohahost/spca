@@ -1,0 +1,36 @@
+<div class="min-h-screen bg-gradient-to-b from-gray-950 via-gray-900 to-black">
+  <app-header 
+    [sidebarOpen]="sidebarOpen()"
+    (toggleSidebar)="toggleSidebar()"
+    (navigateTo)="setActiveTab($event)"
+  ></app-header>
+
+  <div class="flex">
+    <app-sidebar
+      [sidebarOpen]="sidebarOpen()"
+      [activeTab]="activeTab()"
+      (navigateTo)="setActiveTab($event)"
+      (closeSidebar)="sidebarOpen.set(false)"
+    ></app-sidebar>
+
+    <main class="mx-auto w-full max-w-6xl flex-1 p-4 md:p-6">
+      @switch (activeTab()) {
+        @case ('overview') {
+          <app-overview></app-overview>
+        }
+        @case ('sponsors') {
+          <app-sponsors></app-sponsors>
+        }
+        @case ('wallets') {
+          <app-wallets></app-wallets>
+        }
+        @case ('settings') {
+          <app-settings></app-settings>
+        }
+        @case ('activities') {
+          <app-activities></app-activities>
+        }
+      }
+    </main>
+  </div>
+</div>

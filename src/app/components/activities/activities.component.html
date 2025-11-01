@@ -1,0 +1,43 @@
+<section class="mt-4">
+  <div class="rounded-2xl border border-indigo-900/40 bg-white/5 p-4 sm:p-6">
+    <h2 class="mb-4 flex items-center gap-2 text-lg font-semibold text-white">
+      <app-activity-icon class="h-5 w-5 text-indigo-300" />
+      Activities Log
+    </h2>
+    <div class="overflow-x-auto relative w-full">
+      <table class="w-full caption-bottom text-sm">
+        <thead class="[&_tr]:border-b border-white/10">
+          <tr class="hover:bg-muted/50 border-b transition-colors">
+            <th class="text-gray-300 h-10 px-2 text-left align-middle font-medium">Action</th>
+            <th class="text-gray-300 h-10 px-2 text-left align-middle font-medium">Wallet</th>
+            <th class="text-gray-300 h-10 px-2 text-left align-middle font-medium">Time</th>
+          </tr>
+        </thead>
+        <tbody class="[&_tr:last-child]:border-0">
+          @if (loading()) {
+            @for (_ of [1,2,3,4,5]; track _) {
+              <tr class="border-b border-white/10 animate-pulse">
+                <td class="p-2 align-middle"><div class="h-4 bg-gray-700 rounded w-3/4"></div></td>
+                <td class="p-2 align-middle"><div class="h-4 bg-gray-700 rounded w-1/2"></div></td>
+                <td class="p-2 align-middle"><div class="h-4 bg-gray-700 rounded w-1/4"></div></td>
+              </tr>
+            }
+          } @else {
+            @for (log of logs(); track $index) {
+              <tr class="hover:bg-white/5 text-white border-b border-white/10">
+                <td class="p-2 align-middle whitespace-nowrap">{{ log.action }}</td>
+                <td class="p-2 align-middle whitespace-nowrap font-mono text-xs">{{ shortenMnemonic(log.mnemonic) }}</td>
+                <td class="p-2 align-middle whitespace-nowrap text-gray-400">{{ log.timestamp | timeAgo }}</td>
+              </tr>
+            }
+            @if(logs().length === 0) {
+              <tr>
+                <td colspan="3" class="p-4 text-center text-gray-400">No activities found.</td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>

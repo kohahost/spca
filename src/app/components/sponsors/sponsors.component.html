@@ -1,0 +1,129 @@
+<section class="mt-4">
+  <div class="rounded-2xl border border-indigo-900/40 bg-white/5 p-4 sm:p-6">
+    <h2 class="mb-4 flex items-center gap-2 text-lg font-semibold text-gray-200">
+      <app-users-icon class="h-5 w-5 text-indigo-300" />
+      Manage Sponsors
+    </h2>
+
+    <form class="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_auto]">
+        <div class="w-full flex flex-col gap-1">
+          <textarea 
+            rows="4" 
+            [ngModel]="mnemonicsInput()"
+            (ngModelChange)="mnemonicsInput.set($event)"
+            name="mnemonicsInput"
+            placeholder="Paste mnemonic phrases here. 24 words per sponsor, separated by spaces."
+            class="w-full border border-gray-600 rounded resize-none ring-0 outline-none text-gray-400 bg-gray-800/20 p-2 text-sm"
+          ></textarea>
+          @if (uploadLogs().length > 0) {
+            <ul class="flex flex-col text-xs max-h-24 overflow-y-auto">
+              @for (log of uploadLogs(); track $index) {
+                <li [class]="'flex gap-1 items-center ' + (log.msg ? 'text-green-500' : 'text-red-500')">
+                  @if(log.msg) { <app-check-icon class="h-3 w-3" /> } @else { <app-x-icon class="h-3 w-3" /> }
+                  {{ log.msg || log.error }}
+                </li>
+              }
+            </ul>
+          }
+        </div>
+        <button 
+          type="button" 
+          (click)="uploadSponsors()" 
+          [disabled]="isUploading() || !mnemonicsInput()"
+          class="inline-flex items-center justify-center gap-2 h-9 px-4 py-2 whitespace-nowrap rounded-md text-sm font-medium transition-all bg-indigo-600 text-white shadow-xs hover:bg-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          @if (isUploading()) {
+            <app-loader-circle-icon class="h-4 w-4 animate-spin" /> Uploading...
+          } @else {
+            <app-circle-plus-icon class="h-4 w-4" /> Upload
+          }
+        </button>
+      </form>
+
+      <div class="mt-6 space-y-3">
+        <!-- Filters and Sorting -->
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <input [(ngModel)]="filterText" (ngModelChange)="currentPage.set(1)" placeholder="Search mnemonic..." class="bg-white/5 border border-white/10 rounded px-3 py-2 text-sm text-gray-200" />
+        </div>
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+             <div class="flex items-baseline gap-2 justify-center">
+                 <div class="flex flex-col">
+                    <button (click)="toggleSortDirection()" class="px-2 py-1 text-xs rounded bg-sky-500 border border-sky-500/10 text-gray-50" title="Toggle sort direction">
+                        {{ sortDirection() === 'asc' ? '↑ Asc' : '↓ Desc' }}
+                    </button>
+                     <span class="text-xs text-gray-400">Filtered: <strong>{{ filteredData().length }}</strong> / Total: <strong>{{ allData().length }}</strong></span>
+                 </div>
+             </div>
+             <div class="flex items-center gap-2">
+                 <span class="text-xs text-gray-400">Rows per page</span>
+                 <select [(ngModel)]="rowsPerPage" (ngModelChange)="currentPage.set(1)" class="bg-gray-200 border border-white/10 rounded px-2 py-1 text-xs text-gray-900">
+                    @for(size of [5, 10, 20, 50, 100]; track size) {
+                        <option [value]="size">{{size}}</option>
+                    }
+                 </select>
+             </div>
+        </div>
+      
+        <!-- Table -->
+        <div class="relative w-full overflow-x-auto">
+          <table class="w-full caption-bottom text-sm">
+            <thead class="[&_tr]:border-b border-white/10">
+              <tr class="border-b border-white/10">
+                <th class="!text-gray-300 h-10 px-2 text-left align-middle font-medium">Sponsor ({{filteredData().length}})</th>
+                <th class="text-right !text-gray-300 h-10 px-2 align-middle font-medium">Actions</th>
+              </tr>
+            </thead>
+            <tbody class="[&_tr:last-child]:border-0">
+              @if (dataLoading()) {
+                @for (_ of [1,2,3,4,5]; track _) {
+                  <tr class="border-b border-white/10 animate-pulse">
+                      <td class="p-2 align-middle"><div class="h-4 bg-gray-700 rounded w-3/4"></div><div class="h-3 bg-gray-700 rounded w-1/2 mt-2"></div></td>
+                      <td class="p-2 align-middle"><div class="flex gap-2 justify-end"><div class="h-6 w-16 bg-gray-600 rounded"></div><div class="h-6 w-16 bg-gray-600 rounded"></div></div></td>
+                  </tr>
+                }
+              } @else {
+                @for (item of paginatedData(); track item._id) {
+                  <tr class="hover:bg-white/5 border-b border-white/10">
+                    <td class="p-2 align-middle text-gray-300 font-mono text-xs">
+                      {{ item.mnemonic.slice(0, 15) }}...{{ item.mnemonic.slice(-15) }}
+                      <div class="mt-1 text-[10px] text-gray-400">
+                        <span>Created: {{ item.createdAt ? (item.createdAt | timeAgo) : '—' }}</span>
+                      </div>
+                    </td>
+                    <td class="p-2 align-middle text-right">
+                      <div class="flex gap-2 justify-end">
+                        <button (click)="copyMnemonic(item.mnemonic, item._id)" [class]="'rounded px-3 text-xs py-1 font-semibold transition ' + (copiedId() === item._id ? 'bg-emerald-500 text-white' : 'bg-gray-300 text-gray-900')">
+                          {{ copiedId() === item._id ? 'Copied!' : 'Copy' }}
+                        </button>
+                        <button (click)="handleDelete(item._id)" [disabled]="deletingId() === item._id" [class]="'rounded px-3 text-xs py-1 font-semibold text-gray-200 transition ' + (deletingId() === item._id ? 'bg-red-400 opacity-70 cursor-not-allowed' : 'bg-red-500 hover:bg-red-600')">
+                          {{ deletingId() === item._id ? '...' : 'Delete' }}
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                }
+                @if (paginatedData().length === 0) {
+                  <tr>
+                    <td colspan="2" class="text-center text-sm text-gray-400 py-6">No records match your filters.</td>
+                  </tr>
+                }
+              }
+            </tbody>
+          </table>
+        </div>
+      
+         <!-- Pagination -->
+         <div class="flex items-center justify-between gap-3 flex-wrap">
+            <span class="text-xs text-gray-400">Showing <strong>{{ paginatedData().length > 0 ? (currentPage() - 1) * rowsPerPage() + 1 : 0 }}</strong>–<strong>{{ (currentPage() - 1) * rowsPerPage() + paginatedData().length }}</strong> of <strong>{{ sortedData().length }}</strong></span>
+            <div class="flex items-center gap-1">
+               <button (click)="changePage(1)" [disabled]="currentPage() === 1" class="px-2 py-1 text-xs rounded bg-sky-500 border border-sky-500/10 text-gray-50 disabled:opacity-40">« First</button>
+               <button (click)="changePage(currentPage() - 1)" [disabled]="currentPage() === 1" class="px-2 py-1 text-xs rounded bg-sky-500 border border-sky-500/10 text-gray-50 disabled:opacity-40">‹ Prev</button>
+               <span class="text-xs text-gray-400 px-2">Page <strong>{{ currentPage() }}</strong> / <strong>{{ totalPages() }}</strong></span>
+               <button (click)="changePage(currentPage() + 1)" [disabled]="currentPage() === totalPages()" class="px-2 py-1 text-xs rounded bg-sky-500 border border-sky-500/10 text-gray-50 disabled:opacity-40">Next ›</button>
+               <button (click)="changePage(totalPages())" [disabled]="currentPage() === totalPages()" class="px-2 py-1 text-xs rounded bg-sky-500 border border-sky-500/10 text-gray-50 disabled:opacity-40">Last »</button>
+            </div>
+         </div>
+      
+      </div>
+  </div>
+</section>

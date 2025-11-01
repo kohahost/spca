@@ -1,0 +1,5 @@
+@if (!isAuthenticated()) {
+  <app-passcode-modal (loginSuccess)="handleLoginSuccess()"></app-passcode-modal>
+} @else {
+  <app-layout></app-layout>
+}

@@ -1,0 +1,6 @@
+/* In mobile view, the main content area has a top padding to account for the header */
+@media (max-width: 767px) {
+  :host {
+    padding-top: 56px;
+  }
+}
